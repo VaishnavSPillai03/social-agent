@@ -926,7 +926,7 @@ input:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0
 
           {Object.entries(PLATFORMS).map(([key, plat]) => {
             const conn = connections[key];
-            const SERVER = "http://localhost:3001";
+            const SERVER = window.location.hostname === "localhost" ? "http://localhost:3001" : "https://social-agent-u75j.onrender.com";
             const userId = profile.name ? profile.name.toLowerCase().replace(/\s+/g, "_") : "default";
             const oauthUrl = key === "instagram"
               ? `${SERVER}/auth/facebook?user_id=${userId}&instagram=true`
@@ -958,7 +958,7 @@ input:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0
 
           <Card style={{ marginTop: 10, borderLeft: "3px solid var(--amber)" }}>
             <div style={{ fontWeight: 600, fontSize: 13, color: "var(--tx-1)", marginBottom: 4 }}>Backend required</div>
-            <p style={{ fontSize: 12, color: "var(--tx-3)", margin: 0, lineHeight: 1.5 }}>The OAuth server must be running at localhost:3001. Run <code style={{ background: "var(--bg-3)", padding: "2px 6px", borderRadius: 4, fontSize: 11 }}>cd server && npm install && npm run dev</code> in a terminal.</p>
+            <p style={{ fontSize: 12, color: "var(--tx-3)", margin: 0, lineHeight: 1.5 }}>Backend: {window.location.hostname === "localhost" ? "localhost:3001" : "social-agent-u75j.onrender.com"}</p>
           </Card>
         </div>}
 
