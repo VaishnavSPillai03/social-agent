@@ -941,7 +941,7 @@ input:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0
                     : <span style={{ fontSize: 12, color: "var(--tx-3)" }}>Not connected</span>}
                 </div>
                 {!conn?.connected
-                  ? <Btn variant="primary" onClick={() => window.open(oauthUrl, "_blank", "width=600,height=700")} style={{ fontSize: 12, padding: "8px 20px" }}>
+                  ? <Btn variant="primary" onClick={() => { window.location.href = oauthUrl; }} style={{ fontSize: 12, padding: "8px 20px" }}>
                       Connect {plat.name}
                     </Btn>
                   : <Btn variant="danger" onClick={() => disconnectPlatform(key)} style={{ fontSize: 11, padding: "5px 14px" }}>Disconnect</Btn>}
