@@ -587,6 +587,36 @@ Respond ONLY in valid JSON. No markdown, no backticks, nothing outside the JSON:
     return <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 600, color: colors[status] || "var(--tx-3)" }}><span style={{ width: 7, height: 7, borderRadius: "50%", background: colors[status] || "var(--tx-3)" }} />{status}</span>;
   };
 
+  const API_SERVER = typeof window !== "undefined" && window.location.hostname !== "localhost"
+    ? "https://social-agent-u75j.onrender.com" : "http://localhost:3001";
+  const userId = profile.name ? profile.name.toLowerCase().replace(/\s+/g, "_") : "default";
+
+  function ConnectCards({ profile, connections, disconnectPlatform, S }) {
+    return Object.entries(PLATFORMS).map(([key, plat]) => {
+      const conn = connections[key];
+      const link = key === "instagram"
+        ? `${API_SERVER}/auth/facebook?user_id=${userId}&instagram=true`
+        : `${API_SERVER}/auth/${key}?user_id=${userId}`;
+      return <Card key={key} style={{ marginBottom: 12, borderLeft: `3px solid ${conn?.connected ? "var(--green)" : plat.color}` }}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <Ptag platform={key} />
+            {conn?.connected
+              ? <span style={{ fontSize: 12, fontWeight: 600, color: "#4ade80" }}>● {conn.handle || "Connected"}</span>
+              : <span style={{ fontSize: 12, color: "var(--tx-3)" }}>Not connected</span>}
+          </div>
+          {conn?.connected
+            ? <Btn variant="danger" onClick={() => disconnectPlatform(key)} style={{ fontSize: 11, padding: "5px 14px" }}>Disconnect</Btn>
+            : null}
+        </div>
+        {!conn?.connected && <a href={link} rel="noopener" style={{ display: "block", marginTop: 12, padding: "10px 0", textAlign: "center", background: plat.color, color: "#fff", fontWeight: 700, fontSize: 13, borderRadius: 8, textDecoration: "none", fontFamily: "inherit" }}>
+          Connect {plat.name} →
+        </a>}
+        {key === "instagram" && !conn?.connected && <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 6 }}>Connects via your Facebook Page</div>}
+      </Card>;
+    });
+  }
+
   // ─── RENDER ────────────────────────────────────────────
   return (
     <div style={{ fontFamily: "'Inter','Segoe UI',system-ui,sans-serif", minHeight: "100vh", display: "flex", background: "var(--bg-0)" }}>
@@ -924,41 +954,12 @@ input:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0
           <h2 style={{ fontSize: 20, fontWeight: 700, color: "var(--tx-1)", margin: "0 0 4px" }}>Social Accounts</h2>
           <p style={{ fontSize: 13, color: "var(--tx-3)", margin: "0 0 24px" }}>Connect your accounts with one click. We'll handle the rest.</p>
 
-          {Object.entries(PLATFORMS).map(([key, plat]) => {
-            const conn = connections[key];
-            const SERVER = window.location.hostname === "localhost" ? "http://localhost:3001" : "https://social-agent-u75j.onrender.com";
-            const userId = profile.name ? profile.name.toLowerCase().replace(/\s+/g, "_") : "default";
-            const oauthUrl = key === "instagram"
-              ? `${SERVER}/auth/facebook?user_id=${userId}&instagram=true`
-              : `${SERVER}/auth/${key}?user_id=${userId}`;
-
-            return <Card key={key} style={{ marginBottom: 12, borderLeft: `3px solid ${conn?.connected ? "var(--green)" : plat.color}` }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <Ptag platform={key} />
-                  {conn?.connected
-                    ? <span style={{ fontSize: 12, fontWeight: 600, color: "#4ade80" }}>● {conn.handle || "Connected"}</span>
-                    : <span style={{ fontSize: 12, color: "var(--tx-3)" }}>Not connected</span>}
-                </div>
-                {!conn?.connected
-                  ? <a href={oauthUrl} style={{ ...S.btnPrimary, fontSize: 12, padding: "8px 20px", textDecoration: "none", borderRadius: 8 }}>
-                      Connect {plat.name}
-                    </a>
-                  : <Btn variant="danger" onClick={() => disconnectPlatform(key)} style={{ fontSize: 11, padding: "5px 14px" }}>Disconnect</Btn>}
-              </div>
-              {key === "instagram" && !conn?.connected && <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 8 }}>Connects via your Facebook Page linked to Instagram</div>}
-            </Card>;
-          })}
+          <ConnectCards profile={profile} connections={connections} disconnectPlatform={disconnectPlatform} S={S} />
 
           <Card style={{ marginTop: 20, padding: "14px 18px", background: "var(--bg-2)" }}>
             <div style={{ fontSize: 12, color: "var(--tx-3)", lineHeight: 1.6 }}>
-              <strong style={{ color: "var(--tx-2)" }}>How it works:</strong> Click "Connect" → login to your social account → grant permission → done. Your app can now auto-publish posts to that platform. Tokens are securely stored in your database.
+              <strong style={{ color: "var(--tx-2)" }}>How it works:</strong> Click "Connect" → login to your social account → grant permission → done. Tokens are securely stored in your database.
             </div>
-          </Card>
-
-          <Card style={{ marginTop: 10, borderLeft: "3px solid var(--amber)" }}>
-            <div style={{ fontWeight: 600, fontSize: 13, color: "var(--tx-1)", marginBottom: 4 }}>Backend required</div>
-            <p style={{ fontSize: 12, color: "var(--tx-3)", margin: 0, lineHeight: 1.5 }}>Backend: {window.location.hostname === "localhost" ? "localhost:3001" : "social-agent-u75j.onrender.com"}</p>
           </Card>
         </div>}
 
