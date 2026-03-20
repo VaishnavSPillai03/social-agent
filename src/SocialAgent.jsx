@@ -304,6 +304,48 @@ export default function SocialAgent() {
           if (p.sbUrl && p.sbKey) { setSbClient(new SupabaseClient(p.sbUrl, p.sbKey)); setSbStatus("connected"); }
         }
       } catch {}
+
+      // Check URL params for OAuth redirect
+      const params = new URLSearchParams(window.location.search);
+      const connected = params.get("connected");
+      const error = params.get("error");
+      if (connected) {
+        const platforms = connected.split(",");
+        setConnections(prev => {
+          const updated = { ...prev };
+          platforms.forEach(p => { if (updated[p]) updated[p] = { ...updated[p], connected: true }; });
+          return updated;
+        });
+        setView("connections");
+        setNotif({ msg: `${platforms.map(p => PLATFORMS[p]?.name || p).join(", ")} connected!`, type: "success" });
+        setTimeout(() => setNotif(null), 4000);
+        // Clean URL
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+      if (error) {
+        setNotif({ msg: `Connection failed: ${error}`, type: "error" });
+        setTimeout(() => setNotif(null), 4000);
+        setView("connections");
+        window.history.replaceState({}, "", window.location.pathname);
+      }
+
+      // Fetch connections from backend
+      try {
+        const server = window.location.hostname === "localhost" ? "http://localhost:3001" : "https://social-agent-u75j.onrender.com";
+        const stored = await window.storage.get(SK);
+        const uid = stored?.value ? JSON.parse(stored.value).profile?.name?.toLowerCase().replace(/\s+/g, "_") : "default";
+        const res = await fetch(`${server}/connections/${uid}`);
+        if (res.ok) {
+          const { connections: serverConns } = await res.json();
+          if (serverConns?.length) {
+            setConnections(prev => {
+              const updated = { ...prev };
+              serverConns.forEach(c => { if (updated[c.platform]) updated[c.platform] = { ...updated[c.platform], connected: true, handle: c.username || "" }; });
+              return updated;
+            });
+          }
+        }
+      } catch {}
     })();
   }, []);
 
