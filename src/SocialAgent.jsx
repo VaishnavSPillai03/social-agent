@@ -941,9 +941,9 @@ input:focus,textarea:focus{border-color:var(--accent)!important;box-shadow:0 0 0
                     : <span style={{ fontSize: 12, color: "var(--tx-3)" }}>Not connected</span>}
                 </div>
                 {!conn?.connected
-                  ? <Btn variant="primary" onClick={() => { window.location.href = oauthUrl; }} style={{ fontSize: 12, padding: "8px 20px" }}>
+                  ? <a href={oauthUrl} style={{ ...S.btnPrimary, fontSize: 12, padding: "8px 20px", textDecoration: "none", borderRadius: 8 }}>
                       Connect {plat.name}
-                    </Btn>
+                    </a>
                   : <Btn variant="danger" onClick={() => disconnectPlatform(key)} style={{ fontSize: 11, padding: "5px 14px" }}>Disconnect</Btn>}
               </div>
               {key === "instagram" && !conn?.connected && <div style={{ fontSize: 11, color: "var(--tx-3)", marginTop: 8 }}>Connects via your Facebook Page linked to Instagram</div>}
